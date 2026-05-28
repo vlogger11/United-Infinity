@@ -1,0 +1,1595 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>United Infinity — A Cinematic Villa Journey</title>
+    <meta
+      name="description"
+      content="A scrollytelling experience through United Infinity, a luxury hillside villa."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@200;300;400;500;600&family=Marcellus&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --gold: #c9a96e;
+        --gold-bright: #e8c577;
+        --orange: #ff8c3a;
+        --orange-deep: #ff6a1a;
+        --orange-glow: #ffa869;
+        --cream: #f4ead4;
+        --bg: #0a0805;
+        --dark-gray: #2a2622;
+        --text-gray: #d8d2c4;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      *::selection {
+        background: var(--orange);
+        color: var(--bg);
+      }
+
+      html,
+      body {
+        background: var(--bg);
+        color: var(--cream);
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+      }
+      body {
+        font-weight: 300;
+        letter-spacing: 0.02em;
+        cursor: none;
+      }
+
+      html.lenis,
+      html.lenis body {
+        height: auto;
+      }
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+      .lenis.lenis-stopped {
+        overflow: hidden;
+      }
+
+      /* ============================================================
+     CUSTOM CURSOR
+     ============================================================ */
+      .cursor-dot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 6px;
+        height: 6px;
+        background: var(--orange);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99999;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.3s,
+          height 0.3s,
+          background 0.3s;
+        mix-blend-mode: screen;
+      }
+      .cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(255, 140, 58, 0.6);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99998;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+          height 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 0.3s,
+          background 0.3s;
+      }
+      .cursor-ring.hover {
+        width: 70px;
+        height: 70px;
+        background: rgba(255, 140, 58, 0.08);
+      }
+      .cursor-dot.hover {
+        width: 0;
+        height: 0;
+      }
+      @media (max-width: 1024px), (hover: none) {
+        body {
+          cursor: auto;
+        }
+        .cursor-dot,
+        .cursor-ring {
+          display: none;
+        }
+      }
+
+      /* ============================================================
+     LOADER
+     ============================================================ */
+      #loader {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        z-index: 99990;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition:
+          opacity 1.2s ease,
+          visibility 1.2s ease;
+      }
+      #loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .loader-logo {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 32px;
+        letter-spacing: 0.3em;
+        margin-bottom: 30px;
+        opacity: 0;
+        animation: fadeInUp 1.2s ease forwards;
+        color: var(--cream);
+      }
+      .loader-logo span {
+        background: linear-gradient(135deg, var(--orange), var(--orange-glow));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-style: italic;
+      }
+      .loader-bar {
+        width: 280px;
+        height: 1px;
+        background: rgba(244, 234, 212, 0.12);
+        overflow: hidden;
+      }
+      .loader-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--orange),
+          var(--orange-glow),
+          var(--gold-bright)
+        );
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+      .loader-pct {
+        font-size: 10px;
+        letter-spacing: 0.4em;
+        color: rgba(255, 140, 58, 0.7);
+        margin-top: 16px;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ============================================================
+     TOP NAV
+     ============================================================ */
+      .top-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        padding: 28px 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+      }
+      .top-nav > * {
+        pointer-events: auto;
+      }
+      .brand {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 20px;
+        letter-spacing: 0.25em;
+        color: var(--cream);
+        text-decoration: none;
+        text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+      }
+      .brand span {
+        background: linear-gradient(135deg, var(--orange), var(--orange-glow));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-style: italic;
+        filter: drop-shadow(0 2px 10px rgba(255, 140, 58, 0.4));
+      }
+      .menu-btn {
+        background: rgba(10, 8, 5, 0.4);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 140, 58, 0.3);
+        color: var(--cream);
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        cursor: none;
+        padding: 12px 20px;
+        font-family: inherit;
+        border-radius: 24px;
+        transition: all 0.4s ease;
+      }
+      .menu-btn:hover {
+        background: rgba(255, 140, 58, 0.15);
+        border-color: var(--orange);
+        color: var(--orange-glow);
+      }
+
+      /* ============================================================
+     SIDE RAIL
+     ============================================================ */
+      .side-rail {
+        position: fixed;
+        right: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 90;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-end;
+      }
+      .rail-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: none;
+        background: none;
+        border: none;
+        padding: 4px 0;
+        font-family: inherit;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+      }
+      .rail-label {
+        font-size: 10px;
+        letter-spacing: 0.25em;
+        color: rgba(244, 234, 212, 0.4);
+        transition: all 0.6s;
+        opacity: 0;
+        transform: translateX(10px);
+        font-family: "Marcellus", serif;
+        text-transform: uppercase;
+      }
+      .rail-num {
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        color: rgba(244, 234, 212, 0.4);
+        transition: color 0.6s;
+        min-width: 22px;
+        text-align: right;
+        font-family: "Marcellus", serif;
+      }
+      .rail-line {
+        width: 28px;
+        height: 1px;
+        background: rgba(244, 234, 212, 0.3);
+        transition: all 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      .rail-item.active .rail-num {
+        color: var(--orange-glow);
+      }
+      .rail-item.active .rail-label {
+        opacity: 1;
+        transform: translateX(0);
+        color: var(--orange-glow);
+      }
+      .rail-item.active .rail-line {
+        width: 56px;
+        background: var(--orange);
+        height: 2px;
+        box-shadow: 0 0 12px var(--orange);
+      }
+      .rail-item:hover .rail-line {
+        background: var(--orange);
+      }
+      .rail-item:hover .rail-label {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* ============================================================
+     PROGRESS
+     ============================================================ */
+      .progress-line {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 2px;
+        z-index: 950;
+        background: linear-gradient(
+          90deg,
+          var(--orange),
+          var(--orange-glow),
+          var(--gold-bright)
+        );
+        width: 0%;
+        transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+        box-shadow: 0 0 20px rgba(255, 140, 58, 0.5);
+      }
+      .progress-counter {
+        position: fixed;
+        bottom: 40px;
+        right: 40px;
+        z-index: 90;
+        font-family: "Marcellus", serif;
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        color: var(--cream);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      }
+      .progress-counter .current {
+        font-size: 28px;
+        color: var(--orange-glow);
+        display: inline-block;
+        min-width: 40px;
+        letter-spacing: 0;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+      }
+      .progress-counter .sep {
+        color: rgba(255, 140, 58, 0.3);
+        margin: 0 6px;
+      }
+      .progress-counter .total {
+        color: rgba(244, 234, 212, 0.5);
+      }
+
+      /* ============================================================
+     SCROLL HINT
+     ============================================================ */
+      .scroll-hint {
+        position: fixed;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 90;
+        font-size: 10px;
+        letter-spacing: 0.5em;
+        color: var(--orange-glow);
+        text-align: center;
+        transition: opacity 0.6s;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+      }
+      .scroll-hint::after {
+        content: "";
+        display: block;
+        width: 1px;
+        height: 40px;
+        background: linear-gradient(to bottom, var(--orange), transparent);
+        margin: 16px auto 0;
+        animation: scrollDrop 2.4s ease-in-out infinite;
+      }
+      @keyframes scrollDrop {
+        0% {
+          transform: scaleY(0);
+          transform-origin: top;
+        }
+        50% {
+          transform: scaleY(1);
+        }
+        100% {
+          transform: scaleY(0);
+          transform-origin: bottom;
+        }
+      }
+      .scroll-hint.hidden {
+        opacity: 0 !important;
+        pointer-events: none;
+      }
+
+      /* ============================================================
+     PINNED STAGE
+     ============================================================ */
+      #stage {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        z-index: 1;
+        background: var(--bg);
+      }
+
+      .scene-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        will-change: opacity, transform, filter, clip-path;
+        clip-path: inset(0 0 0 0);
+      }
+      .scene-img.active {
+        opacity: 1;
+      }
+
+      /* Dark gradient overlay for text legibility */
+      .text-shade {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        background:
+          linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0.55) 0%,
+            rgba(0, 0, 0, 0.2) 35%,
+            transparent 60%
+          ),
+          linear-gradient(
+            to top,
+            rgba(0, 0, 0, 0.65) 0%,
+            rgba(0, 0, 0, 0.15) 35%,
+            transparent 60%
+          );
+      }
+
+      .vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 45%,
+          rgba(0, 0, 0, 0.6) 100%
+        );
+      }
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        opacity: 0.1;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='0.6'/></svg>");
+      }
+      .color-wash {
+        position: fixed;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+        opacity: 0;
+        mix-blend-mode: soft-light;
+      }
+
+      /* Floating light particles */
+      .particles {
+        position: fixed;
+        inset: 0;
+        z-index: 7;
+        pointer-events: none;
+      }
+      .particle {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: var(--orange-glow);
+        opacity: 0;
+        box-shadow: 0 0 8px var(--orange-glow);
+      }
+
+      /* ============================================================
+     SCENE TEXT (with shadow + glow)
+     ============================================================ */
+      .stage-text {
+        position: fixed;
+        left: 60px;
+        bottom: 130px;
+        z-index: 50;
+        max-width: 580px;
+        pointer-events: none;
+      }
+      .chapter-tag {
+        font-family: "Marcellus", serif;
+        font-size: 11px;
+        letter-spacing: 0.5em;
+        color: var(--orange-glow);
+        margin-bottom: 22px;
+        text-transform: uppercase;
+        text-shadow:
+          0 2px 16px rgba(0, 0, 0, 0.95),
+          0 0 20px rgba(255, 140, 58, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .chapter-tag::before {
+        content: "";
+        display: inline-block;
+        width: 32px;
+        height: 1px;
+        background: var(--orange);
+        box-shadow: 0 0 8px var(--orange);
+      }
+      .scene-h1 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(44px, 6.8vw, 92px);
+        font-weight: 300;
+        line-height: 0.98;
+        letter-spacing: -0.015em;
+        margin-bottom: 26px;
+        color: var(--cream);
+        text-shadow:
+          0 2px 24px rgba(0, 0, 0, 0.9),
+          0 4px 40px rgba(0, 0, 0, 0.7),
+          0 0 80px rgba(0, 0, 0, 0.5);
+      }
+      .scene-h1 em {
+        font-style: italic;
+        background: linear-gradient(
+          135deg,
+          var(--orange) 0%,
+          var(--orange-glow) 50%,
+          var(--gold-bright) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 2px 16px rgba(255, 140, 58, 0.35));
+      }
+      .scene-p {
+        font-size: 15px;
+        line-height: 1.85;
+        color: var(--text-gray);
+        max-width: 460px;
+        letter-spacing: 0.03em;
+        text-shadow:
+          0 2px 12px rgba(0, 0, 0, 0.9),
+          0 1px 4px rgba(0, 0, 0, 0.7);
+        font-weight: 300;
+      }
+      .word-mask {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+      }
+      .word-mask > span {
+        display: inline-block;
+      }
+
+      /* ============================================================
+     SCROLL TRACK
+     ============================================================ */
+      .scroll-track {
+        position: relative;
+        z-index: 2;
+      }
+      .scroll-section {
+        height: 100vh;
+        width: 100%;
+        position: relative;
+      }
+
+      /* ============================================================
+     HERO
+     ============================================================ */
+      .hero-section {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 10;
+        padding: 0 40px;
+        text-align: center;
+      }
+      .hero-eyebrow {
+        font-family: "Marcellus", serif;
+        font-size: 12px;
+        letter-spacing: 0.55em;
+        color: var(--orange-glow);
+        margin-bottom: 36px;
+        opacity: 0;
+        text-shadow:
+          0 0 20px rgba(255, 140, 58, 0.4),
+          0 2px 10px rgba(0, 0, 0, 0.7);
+      }
+      .hero-eyebrow::before,
+      .hero-eyebrow::after {
+        content: "— ";
+        color: var(--orange);
+      }
+      .hero-eyebrow::after {
+        content: " —";
+      }
+      .hero-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(64px, 11vw, 180px);
+        font-weight: 300;
+        line-height: 0.92;
+        letter-spacing: -0.025em;
+        margin-bottom: 28px;
+        color: var(--cream);
+        text-shadow: 0 4px 40px rgba(0, 0, 0, 0.8);
+      }
+      .hero-title .united {
+        display: block;
+        color: var(--orange);
+        background: linear-gradient(
+          135deg,
+          var(--orange) 0%,
+          var(--orange-glow) 40%,
+          var(--gold-bright) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 4px 30px rgba(255, 140, 58, 0.5));
+      }
+      .hero-title .infinity {
+        display: block;
+        font-style: italic;
+        color: var(--cream);
+        margin-top: -0.15em;
+      }
+      .hero-sub {
+        font-size: 14px;
+        letter-spacing: 0.3em;
+        color: var(--text-gray);
+        max-width: 640px;
+        margin: 0 auto;
+        line-height: 2.2;
+        opacity: 0;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+        font-weight: 300;
+      }
+      .hero-divider {
+        width: 1px;
+        height: 80px;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          var(--orange),
+          transparent
+        );
+        margin: 60px auto 0;
+        opacity: 0;
+        box-shadow: 0 0 20px rgba(255, 140, 58, 0.4);
+      }
+
+      /* ============================================================
+     OUTRO
+     ============================================================ */
+      .outro-section {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 10;
+        padding: 0 40px;
+        text-align: center;
+        background: rgba(10, 8, 5, 0.65);
+        backdrop-filter: blur(8px);
+      }
+      .outro-h {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(44px, 6.5vw, 88px);
+        font-weight: 300;
+        color: var(--cream);
+        line-height: 1.1;
+        margin-bottom: 40px;
+        text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+      }
+      .outro-h em {
+        font-style: italic;
+        background: linear-gradient(
+          135deg,
+          var(--orange),
+          var(--orange-glow),
+          var(--gold-bright)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 2px 20px rgba(255, 140, 58, 0.4));
+      }
+      .outro-cta {
+        display: inline-block;
+        padding: 22px 64px;
+        margin-top: 24px;
+        border: 1px solid var(--orange);
+        color: var(--orange-glow);
+        text-decoration: none;
+        font-size: 11px;
+        letter-spacing: 0.45em;
+        background: transparent;
+        cursor: none;
+        transition: all 0.5s ease;
+        font-family: "Marcellus", serif;
+        position: relative;
+        overflow: hidden;
+        text-shadow: 0 0 14px rgba(255, 140, 58, 0.4);
+      }
+      .outro-cta::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--orange), var(--orange-glow));
+        transform: translateX(-101%);
+        transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+        z-index: -1;
+      }
+      .outro-cta:hover {
+        color: var(--bg);
+        border-color: var(--orange-glow);
+        text-shadow: none;
+      }
+      .outro-cta:hover::before {
+        transform: translateX(0);
+      }
+      .outro-meta {
+        font-family: "Marcellus", serif;
+        font-size: 11px;
+        letter-spacing: 0.35em;
+        color: var(--text-gray);
+        margin-top: 70px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      }
+
+      /* ============================================================
+     AUDIO TOGGLE
+     ============================================================ */
+      .audio-toggle {
+        position: fixed;
+        left: 40px;
+        bottom: 40px;
+        z-index: 95;
+        background: rgba(10, 8, 5, 0.5);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 140, 58, 0.3);
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        cursor: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.4s ease;
+      }
+      .audio-toggle:hover {
+        border-color: var(--orange);
+        background: rgba(255, 140, 58, 0.1);
+      }
+      .audio-bars {
+        display: flex;
+        gap: 2px;
+        align-items: center;
+        height: 16px;
+      }
+      .audio-bars span {
+        display: block;
+        width: 2px;
+        background: var(--orange-glow);
+        border-radius: 1px;
+        transition: height 0.3s;
+      }
+      .audio-toggle.playing .audio-bars span {
+        animation: audioBar 1.2s ease-in-out infinite;
+      }
+      .audio-toggle .audio-bars span:nth-child(1) {
+        animation-delay: 0s;
+        height: 8px;
+      }
+      .audio-toggle .audio-bars span:nth-child(2) {
+        animation-delay: 0.2s;
+        height: 14px;
+      }
+      .audio-toggle .audio-bars span:nth-child(3) {
+        animation-delay: 0.4s;
+        height: 10px;
+      }
+      .audio-toggle .audio-bars span:nth-child(4) {
+        animation-delay: 0.6s;
+        height: 6px;
+      }
+      @keyframes audioBar {
+        0%,
+        100% {
+          height: 4px;
+        }
+        50% {
+          height: 14px;
+        }
+      }
+      .audio-toggle:not(.playing) .audio-bars span {
+        height: 4px !important;
+      }
+
+      /* ============================================================
+     MOBILE
+     ============================================================ */
+      @media (max-width: 768px) {
+        .top-nav {
+          padding: 20px 24px;
+        }
+        .side-rail {
+          right: 16px;
+          gap: 14px;
+        }
+        .rail-label {
+          display: none;
+        }
+        .stage-text {
+          left: 24px;
+          right: 24px;
+          bottom: 110px;
+        }
+        .scroll-hint {
+          bottom: 24px;
+        }
+        .progress-counter {
+          right: 24px;
+          bottom: 24px;
+          font-size: 10px;
+        }
+        .progress-counter .current {
+          font-size: 22px;
+        }
+        .audio-toggle {
+          left: 20px;
+          bottom: 20px;
+          width: 42px;
+          height: 42px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <div id="loader">
+      <div class="loader-logo">UNITED <span>infinity</span></div>
+      <div class="loader-bar">
+        <div class="loader-fill" id="loaderFill"></div>
+      </div>
+      <div class="loader-pct" id="loaderPct">0%</div>
+    </div>
+
+    <nav class="top-nav">
+      <a href="#" class="brand" data-cursor="hover"
+        >UNITED <span>infinity</span></a
+      >
+      <button class="menu-btn" data-cursor="hover">MENU +</button>
+    </nav>
+
+    <div class="progress-line" id="progressLine"></div>
+
+    <div id="stage">
+      <div
+        class="scene-img active"
+        data-scene="0"
+        style="background-image: url(&quot;images/1.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="1"
+        style="background-image: url(&quot;images/2.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="2"
+        style="background-image: url(&quot;images/3.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="3"
+        style="background-image: url(&quot;images/4.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="4"
+        style="background-image: url(&quot;images/5.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="5"
+        style="background-image: url(&quot;images/6.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="6"
+        style="background-image: url(&quot;images/7.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="7"
+        style="background-image: url(&quot;images/8.png&quot;)"
+      ></div>
+
+      <div class="color-wash" id="colorWash"></div>
+      <div class="text-shade"></div>
+      <div class="particles" id="particles"></div>
+      <div class="vignette"></div>
+      <div class="grain"></div>
+    </div>
+
+    <div class="stage-text" id="stageText">
+      <div class="chapter-tag" id="chapterTag">CHAPTER ONE</div>
+      <h1 class="scene-h1" id="sceneH1">The estate <em>revealed</em></h1>
+      <p class="scene-p" id="sceneP">
+        A wide aerial composition over the terraced hillside — the villa nestled
+        within layered tropical foliage, soft distant hills folding into the
+        watercolor sky.
+      </p>
+    </div>
+
+    <div class="side-rail" id="sideRail"></div>
+
+    <div class="scroll-hint" id="scrollHint">SCROLL TO BEGIN</div>
+
+    <div class="progress-counter">
+      <span class="current" id="curN">01</span><span class="sep">/</span
+      ><span class="total">08</span>
+    </div>
+
+    <button
+      class="audio-toggle"
+      id="audioToggle"
+      data-cursor="hover"
+      aria-label="Toggle ambient sound"
+    >
+      <div class="audio-bars">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </button>
+
+    <div class="scroll-track">
+      <section class="hero-section">
+        <div class="hero-eyebrow" id="heroEyebrow">A PRIVATE COMMISSION</div>
+        <h1 class="hero-title">
+          <span class="united" id="heroUnited">United</span>
+          <span class="infinity" id="heroInfinity">Infinity</span>
+        </h1>
+        <p class="hero-sub" id="heroSub">
+          A cinematic descent into one of the most remarkable hillside
+          residences in the world. Scroll to begin the journey.
+        </p>
+        <div class="hero-divider" id="heroDivider"></div>
+      </section>
+
+      <section class="scroll-section" data-scene="0"></section>
+      <section class="scroll-section" data-scene="1"></section>
+      <section class="scroll-section" data-scene="2"></section>
+      <section class="scroll-section" data-scene="3"></section>
+      <section class="scroll-section" data-scene="4"></section>
+      <section class="scroll-section" data-scene="5"></section>
+      <section class="scroll-section" data-scene="6"></section>
+      <section class="scroll-section" data-scene="7"></section>
+
+      <section class="outro-section">
+        <h2 class="outro-h">
+          An invitation to <em>experience</em><br />the infinite.
+        </h2>
+        <a href="#" class="outro-cta" data-cursor="hover"
+          >REQUEST A PRIVATE VIEWING</a
+        >
+        <p class="outro-meta">UNITED INFINITY · A LEGACY ESTATE</p>
+      </section>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+
+    <script>
+      const IMAGE_PATH = "images/";
+      const IMAGE_EXT = ".png";
+
+      const SCENES = [
+        {
+          tag: "CHAPTER ONE",
+          label: "Overview",
+          h: "The estate <em>revealed</em>",
+          p: "A wide aerial composition over the terraced hillside — the villa nestled within layered tropical foliage, soft distant hills folding into the watercolor sky.",
+          wash: "rgba(255,140,58,0.12)",
+        },
+        {
+          tag: "CHAPTER TWO",
+          label: "Approach",
+          h: "The <em>approach</em>",
+          p: "The stone driveway curves through curated terrain. The villa expands across the frame — lower camera, intimate proximity, refined detail.",
+          wash: "rgba(255,130,50,0.14)",
+        },
+        {
+          tag: "CHAPTER THREE",
+          label: "Gate",
+          h: "The <em>gate</em>",
+          p: "Hand-cut stone pillars frame the timber portal. Wrought brass detailing. A first glimpse of the villa visible beyond — discovery begins.",
+          wash: "rgba(255,120,40,0.16)",
+        },
+        {
+          tag: "CHAPTER FOUR",
+          label: "Entrance",
+          h: "A quiet <em>entrance</em>",
+          p: "The gates open to a winding stone path. Hand-laid pavers guide the eye toward something not yet fully revealed — the heart of the home.",
+          wash: "rgba(240,140,60,0.14)",
+        },
+        {
+          tag: "CHAPTER FIVE",
+          label: "Courtyard",
+          h: "The <em>courtyard</em>",
+          p: "An open-air sanctuary opens around a mirror reflection pool. Symmetry. Water. Stillness. Where architecture meets sky.",
+          wash: "rgba(180,160,140,0.13)",
+        },
+        {
+          tag: "CHAPTER SIX",
+          label: "Reception",
+          h: "The <em>reception</em>",
+          p: "Soaring double-height ceilings. Linen sheers diffuse the afternoon light. A hand-carved pendant anchors the silence.",
+          wash: "rgba(240,180,100,0.16)",
+        },
+        {
+          tag: "CHAPTER SEVEN",
+          label: "Living",
+          h: "The <em>living</em> room",
+          p: "Floor-to-ceiling glass dissolves the line between interior and garden. Bouclé, linen, and oiled timber breathe together as one room.",
+          wash: "rgba(220,170,90,0.14)",
+        },
+        {
+          tag: "CHAPTER EIGHT",
+          label: "Terrace",
+          h: "The <em>terrace</em>",
+          p: "Infinity edge dissolves into the valley horizon. Where the journey arrives — and begins again. This is United Infinity.",
+          wash: "rgba(255,150,80,0.16)",
+        },
+      ];
+
+      const SCENE_COUNT = SCENES.length;
+
+      /* ============================================================
+   PRELOAD
+   ============================================================ */
+      function preload() {
+        return new Promise((resolve) => {
+          let loaded = 0;
+          const fillEl = document.getElementById("loaderFill");
+          const pctEl = document.getElementById("loaderPct");
+
+          const safetyTimer = setTimeout(() => {
+            console.warn("[United Infinity] Preload timeout - proceeding.");
+            fillEl.style.width = "100%";
+            pctEl.textContent = "100%";
+            document.getElementById("loader").classList.add("hidden");
+            resolve();
+          }, 8000);
+
+          function tick() {
+            loaded++;
+            const pct = Math.round((loaded / SCENE_COUNT) * 100);
+            fillEl.style.width = pct + "%";
+            pctEl.textContent = pct + "%";
+            if (loaded >= SCENE_COUNT) {
+              clearTimeout(safetyTimer);
+              setTimeout(() => {
+                document.getElementById("loader").classList.add("hidden");
+                resolve();
+              }, 600);
+            }
+          }
+
+          for (let i = 1; i <= SCENE_COUNT; i++) {
+            const img = new Image();
+            img.onload = tick;
+            img.onerror = () => {
+              console.warn(
+                "[United Infinity] Failed to load " +
+                  IMAGE_PATH +
+                  i +
+                  IMAGE_EXT,
+              );
+              tick();
+            };
+            img.src = IMAGE_PATH + i + IMAGE_EXT;
+          }
+        });
+      }
+
+      /* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+      function initCursor() {
+        const dot = document.getElementById("cursorDot");
+        const ring = document.getElementById("cursorRing");
+        if (!dot || !ring) return;
+
+        let mx = window.innerWidth / 2,
+          my = window.innerHeight / 2;
+        let rx = mx,
+          ry = my;
+
+        document.addEventListener("mousemove", (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+        });
+
+        function tick() {
+          rx += (mx - rx) * 0.18;
+          ry += (my - ry) * 0.18;
+          dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+          ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+          requestAnimationFrame(tick);
+        }
+        tick();
+
+        document.addEventListener("mouseover", (e) => {
+          if (e.target.closest('[data-cursor="hover"], a, button')) {
+            dot.classList.add("hover");
+            ring.classList.add("hover");
+          }
+        });
+        document.addEventListener("mouseout", (e) => {
+          if (e.target.closest('[data-cursor="hover"], a, button')) {
+            dot.classList.remove("hover");
+            ring.classList.remove("hover");
+          }
+        });
+      }
+
+      /* ============================================================
+   FLOATING PARTICLES
+   ============================================================ */
+      function initParticles() {
+        const c = document.getElementById("particles");
+        if (!c) return;
+        for (let i = 0; i < 18; i++) {
+          const p = document.createElement("div");
+          p.className = "particle";
+          p.style.left = Math.random() * 100 + "%";
+          p.style.top = Math.random() * 100 + "%";
+          c.appendChild(p);
+          gsap.to(p, {
+            opacity: 0.6,
+            duration: 2 + Math.random() * 2,
+            repeat: -1,
+            yoyo: true,
+            delay: Math.random() * 4,
+            ease: "sine.inOut",
+          });
+          gsap.to(p, {
+            y: "-=" + (60 + Math.random() * 80),
+            x: "+=" + (Math.random() * 60 - 30),
+            duration: 8 + Math.random() * 6,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            delay: Math.random() * 3,
+          });
+        }
+      }
+
+      /* ============================================================
+   SIDE RAIL
+   ============================================================ */
+      function buildRail() {
+        const rail = document.getElementById("sideRail");
+        for (let i = 0; i < SCENE_COUNT; i++) {
+          const btn = document.createElement("button");
+          btn.className = "rail-item" + (i === 0 ? " active" : "");
+          btn.dataset.idx = i;
+          btn.setAttribute("data-cursor", "hover");
+          btn.innerHTML =
+            '<span class="rail-label">' +
+            SCENES[i].label +
+            "</span>" +
+            '<span class="rail-num">' +
+            String(i + 1).padStart(2, "0") +
+            "</span>" +
+            '<span class="rail-line"></span>';
+          btn.addEventListener("click", () => goToScene(i));
+          rail.appendChild(btn);
+        }
+      }
+
+      /* ============================================================
+   SPLIT TEXT (per-word, per-line masked reveal)
+   ============================================================ */
+      function splitTextWords(el) {
+        const html = el.innerHTML;
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html;
+
+        function walk(node) {
+          const out = [];
+          node.childNodes.forEach((child) => {
+            if (child.nodeType === 3) {
+              const words = child.textContent.split(/(\s+)/);
+              words.forEach((w) => {
+                if (w.trim() === "" && w.length > 0) {
+                  out.push(document.createTextNode(w));
+                } else if (w.length > 0) {
+                  const mask = document.createElement("span");
+                  mask.className = "word-mask";
+                  const inner = document.createElement("span");
+                  inner.textContent = w;
+                  mask.appendChild(inner);
+                  out.push(mask);
+                }
+              });
+            } else if (child.nodeType === 1) {
+              const clone = child.cloneNode(false);
+              const innerOut = walk(child);
+              innerOut.forEach((n) => clone.appendChild(n));
+              out.push(clone);
+            }
+          });
+          return out;
+        }
+
+        el.innerHTML = "";
+        walk(tmp).forEach((n) => el.appendChild(n));
+        return el.querySelectorAll(".word-mask > span");
+      }
+
+      /* ============================================================
+   SCENE SWITCH
+   ============================================================ */
+      let currentScene = 0;
+      let isTransitioning = false;
+
+      function setScene(idx) {
+        if (idx === currentScene || isTransitioning) return;
+        isTransitioning = true;
+        currentScene = idx;
+
+        const images = document.querySelectorAll(".scene-img");
+        const incoming = images[idx];
+        images.forEach((el, i) => {
+          if (i === idx) {
+            gsap.fromTo(
+              el,
+              { opacity: 0, scale: 1.15, filter: "blur(20px) brightness(0.6)" },
+              {
+                opacity: 1,
+                scale: 1,
+                filter: "blur(0px) brightness(1)",
+                duration: 1.6,
+                ease: "power3.out",
+                overwrite: "auto",
+              },
+            );
+          } else {
+            gsap.to(el, {
+              opacity: 0,
+              scale: 1.06,
+              filter: "blur(10px) brightness(0.8)",
+              duration: 1.4,
+              ease: "power2.out",
+              overwrite: "auto",
+            });
+          }
+        });
+
+        const wash = document.getElementById("colorWash");
+        wash.style.background = SCENES[idx].wash;
+        gsap.fromTo(
+          wash,
+          { opacity: 0 },
+          { opacity: 1, duration: 1.4, ease: "power2.out" },
+        );
+
+        const chapterEl = document.getElementById("chapterTag");
+        const h1El = document.getElementById("sceneH1");
+        const pEl = document.getElementById("sceneP");
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            isTransitioning = false;
+          },
+        });
+
+        tl.to([chapterEl, h1El, pEl], {
+          opacity: 0,
+          y: -20,
+          duration: 0.5,
+          stagger: 0.05,
+          ease: "power2.in",
+          onComplete: () => {
+            chapterEl.textContent = SCENES[idx].tag;
+            h1El.innerHTML = SCENES[idx].h;
+            pEl.innerHTML = SCENES[idx].p;
+            const h1Words = splitTextWords(h1El);
+            const pWords = splitTextWords(pEl);
+            gsap.set(h1Words, { y: "110%" });
+            gsap.set(pWords, { y: "110%" });
+          },
+        })
+          .to(chapterEl, {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            ease: "power3.out",
+          })
+          .to(
+            h1El.querySelectorAll(".word-mask > span"),
+            {
+              y: "0%",
+              duration: 1.1,
+              stagger: 0.045,
+              ease: "power3.out",
+            },
+            "-=0.4",
+          )
+          .to(
+            pEl.querySelectorAll(".word-mask > span"),
+            {
+              y: "0%",
+              duration: 0.9,
+              stagger: 0.012,
+              ease: "power3.out",
+            },
+            "-=0.7",
+          )
+          .to(pEl, { opacity: 1, duration: 0.6 }, "<");
+
+        gsap.set([h1El, pEl], { opacity: 1 });
+
+        document
+          .querySelectorAll(".rail-item")
+          .forEach((el, i) => el.classList.toggle("active", i === idx));
+        document.getElementById("progressLine").style.width =
+          ((idx + 1) / SCENE_COUNT) * 100 + "%";
+
+        const curN = document.getElementById("curN");
+        gsap.to(curN, {
+          opacity: 0,
+          y: -10,
+          duration: 0.25,
+          onComplete: () => {
+            curN.textContent = String(idx + 1).padStart(2, "0");
+            gsap.fromTo(
+              curN,
+              { opacity: 0, y: 10 },
+              { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+            );
+          },
+        });
+
+        if (idx > 0)
+          document.getElementById("scrollHint").classList.add("hidden");
+      }
+
+      function goToScene(idx) {
+        const section = document.querySelector(
+          '.scroll-section[data-scene="' + idx + '"]',
+        );
+        if (!section) return;
+        if (window.lenis) {
+          window.lenis.scrollTo(section, { duration: 1.8 });
+        } else {
+          section.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+
+      /* ============================================================
+   AMBIENT AUDIO (procedural drone - no file required)
+   ============================================================ */
+      let audioCtx = null,
+        audioActive = false;
+      function initAudio() {
+        const btn = document.getElementById("audioToggle");
+        btn.addEventListener("click", () => {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.08;
+            gain.connect(audioCtx.destination);
+
+            [110, 165, 220, 277].forEach((freq, i) => {
+              const osc = audioCtx.createOscillator();
+              osc.type = "sine";
+              osc.frequency.value = freq;
+              const g = audioCtx.createGain();
+              g.gain.value = 0.25;
+              const lfo = audioCtx.createOscillator();
+              lfo.frequency.value = 0.1 + i * 0.05;
+              const lfoG = audioCtx.createGain();
+              lfoG.gain.value = 0.15;
+              lfo.connect(lfoG);
+              lfoG.connect(g.gain);
+              osc.connect(g);
+              g.connect(gain);
+              osc.start();
+              lfo.start();
+            });
+          }
+          audioActive = !audioActive;
+          btn.classList.toggle("playing", audioActive);
+          if (audioActive && audioCtx.state === "suspended") audioCtx.resume();
+          else if (!audioActive) audioCtx.suspend();
+        });
+      }
+
+      /* ============================================================
+   PARALLAX ON SCROLL
+   ============================================================ */
+      function initParallax() {
+        let scrollY = 0;
+        window.lenis &&
+          window.lenis.on("scroll", (e) => {
+            scrollY = e.scroll;
+          });
+        if (!window.lenis)
+          window.addEventListener("scroll", () => (scrollY = window.scrollY));
+
+        function tick() {
+          const text = document.getElementById("stageText");
+          if (text) text.style.transform = `translateY(${scrollY * 0.05}px)`;
+          requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      /* ============================================================
+   INIT
+   ============================================================ */
+      async function init() {
+        if (typeof gsap === "undefined") {
+          console.error("[United Infinity] GSAP failed to load.");
+          return;
+        }
+        gsap.registerPlugin(ScrollTrigger);
+
+        initCursor();
+
+        await preload();
+
+        buildRail();
+        initParticles();
+        initAudio();
+
+        let lenis = null;
+        if (typeof Lenis !== "undefined") {
+          lenis = new Lenis({
+            duration: 1.4,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            wheelMultiplier: 1,
+            touchMultiplier: 2,
+          });
+          window.lenis = lenis;
+          lenis.on("scroll", ScrollTrigger.update);
+          gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+          });
+          gsap.ticker.lagSmoothing(0);
+        } else {
+          console.warn(
+            "[United Infinity] Lenis not loaded — using native scroll.",
+          );
+        }
+
+        initParallax();
+
+        /* Hero animations */
+        const heroUnited = document.getElementById("heroUnited");
+        const heroInfinity = document.getElementById("heroInfinity");
+        gsap.set([heroUnited, heroInfinity], { y: "110%" });
+
+        gsap
+          .timeline({ delay: 0.4 })
+          .to("#heroEyebrow", {
+            opacity: 1,
+            y: 0,
+            duration: 1.2,
+            ease: "power3.out",
+            onStart: () => gsap.set("#heroEyebrow", { y: 30 }),
+          })
+          .to(
+            heroUnited,
+            { y: "0%", duration: 1.5, ease: "power4.out" },
+            "-=0.8",
+          )
+          .to(
+            heroInfinity,
+            { y: "0%", duration: 1.5, ease: "power4.out" },
+            "-=1.3",
+          )
+          .to(
+            "#heroSub",
+            {
+              opacity: 1,
+              duration: 1.4,
+              ease: "power3.out",
+              onStart: () => gsap.set("#heroSub", { y: 0 }),
+            },
+            "-=0.8",
+          )
+          .to(
+            "#heroDivider",
+            { opacity: 1, scaleY: 1, duration: 1.2, ease: "power3.out" },
+            "-=0.9",
+          );
+
+        /* Scene triggers */
+        document
+          .querySelectorAll(".scroll-section[data-scene]")
+          .forEach((section) => {
+            const idx = parseInt(section.dataset.scene);
+            ScrollTrigger.create({
+              trigger: section,
+              start: "top 60%",
+              end: "bottom 40%",
+              onEnter: () => setScene(idx),
+              onEnterBack: () => setScene(idx),
+            });
+          });
+
+        /* Ken burns drift */
+        document.querySelectorAll(".scene-img").forEach((el, i) => {
+          const direction = i % 2 === 0 ? -1 : 1;
+          gsap.to(el, {
+            backgroundPosition:
+              50 + direction * 4 + "% " + (50 - direction * 3) + "%",
+            duration: 14,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+          });
+        });
+
+        /* Outro handler */
+        ScrollTrigger.create({
+          trigger: ".outro-section",
+          start: "top 80%",
+          onEnter: () =>
+            gsap.to(["#stageText", "#sideRail", ".progress-counter"], {
+              opacity: 0,
+              duration: 0.8,
+            }),
+          onLeaveBack: () =>
+            gsap.to(["#stageText", "#sideRail", ".progress-counter"], {
+              opacity: 1,
+              duration: 0.8,
+            }),
+        });
+
+        ScrollTrigger.refresh();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    </script>
+  </body>
+</html>

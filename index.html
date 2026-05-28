@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>United Infinity — A Cinematic Villa Journey</title>
+    <meta
+      name="description"
+      content="A scrollytelling experience through United Infinity, a luxury hillside villa."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@200;300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: #0a0805;
+        color: #f4ead4;
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+      }
+      body {
+        font-weight: 300;
+        letter-spacing: 0.02em;
+      }
+
+      /* Lenis required styles */
+      html.lenis,
+      html.lenis body {
+        height: auto;
+      }
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+      .lenis.lenis-stopped {
+        overflow: hidden;
+      }
+
+      /* ----------- Loader ----------- */
+      #loader {
+        position: fixed;
+        inset: 0;
+        background: #0a0805;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition:
+          opacity 1.2s ease,
+          visibility 1.2s ease;
+      }
+      #loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .loader-logo {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 28px;
+        letter-spacing: 0.3em;
+        color: #f4ead4;
+        margin-bottom: 30px;
+        opacity: 0;
+        animation: fadeInUp 1.2s ease forwards;
+      }
+      .loader-logo span {
+        color: #c9a96e;
+        font-style: italic;
+      }
+      .loader-bar {
+        width: 240px;
+        height: 1px;
+        background: rgba(244, 234, 212, 0.15);
+        overflow: hidden;
+      }
+      .loader-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #c9a96e, #e8d5a0);
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+      .loader-pct {
+        font-size: 10px;
+        letter-spacing: 0.4em;
+        color: rgba(201, 169, 110, 0.7);
+        margin-top: 16px;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ----------- Top Nav ----------- */
+      .top-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        padding: 28px 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+        mix-blend-mode: difference;
+      }
+      .top-nav > * {
+        pointer-events: auto;
+      }
+      .brand {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 18px;
+        letter-spacing: 0.25em;
+        color: #797367;
+        text-decoration: none;
+      }
+      .brand span {
+        color: #c9a96e;
+        font-style: italic;
+      }
+      .menu-btn {
+        background: none;
+        border: none;
+        color: #f4ead4;
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        cursor: pointer;
+        padding: 8px 12px;
+        font-family: inherit;
+      }
+
+      /* ----------- Side Rail ----------- */
+      .side-rail {
+        position: fixed;
+        right: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 90;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        align-items: flex-end;
+      }
+      .rail-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 4px 0;
+        font-family: inherit;
+      }
+      .rail-num {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        color: rgba(244, 234, 212, 0.3);
+        transition: color 0.6s;
+        min-width: 18px;
+        text-align: right;
+      }
+      .rail-line {
+        width: 24px;
+        height: 1px;
+        background: rgba(244, 234, 212, 0.25);
+        transition: all 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      .rail-item.active .rail-num {
+        color: #c9a96e;
+      }
+      .rail-item.active .rail-line {
+        width: 48px;
+        background: #c9a96e;
+        height: 1.5px;
+      }
+      .rail-item:hover .rail-line {
+        background: #c9a96e;
+      }
+
+      /* ----------- Progress ----------- */
+      .progress-line {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 2px;
+        z-index: 95;
+        background: linear-gradient(90deg, #c9a96e, #e8d5a0);
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      /* ----------- Scroll Hint ----------- */
+      .scroll-hint {
+        position: fixed;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 90;
+        font-size: 10px;
+        letter-spacing: 0.4em;
+        color: rgba(244, 234, 212, 0.6);
+        text-align: center;
+        transition: opacity 0.6s;
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+      .scroll-hint::after {
+        content: "";
+        display: block;
+        width: 1px;
+        height: 30px;
+        background: linear-gradient(to bottom, #c9a96e, transparent);
+        margin: 14px auto 0;
+        animation: scrollDrop 2.4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.4;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @keyframes scrollDrop {
+        0% {
+          transform: scaleY(0);
+          transform-origin: top;
+        }
+        50% {
+          transform: scaleY(1);
+        }
+        100% {
+          transform: scaleY(0);
+          transform-origin: bottom;
+        }
+      }
+      .scroll-hint.hidden {
+        opacity: 0 !important;
+        pointer-events: none;
+      }
+
+      /* ----------- Pinned Stage ----------- */
+      #stage {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        z-index: 1;
+      }
+      .scene-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        will-change: opacity, transform;
+      }
+      .scene-img.active {
+        opacity: 1;
+      }
+
+      .vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 50%,
+          rgba(0, 0, 0, 0.55) 100%
+        );
+      }
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        opacity: 0.08;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='0.6'/></svg>");
+      }
+      .color-wash {
+        position: fixed;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+        opacity: 0;
+        mix-blend-mode: soft-light;
+      }
+
+      /* ----------- Scene Text ----------- */
+      .stage-text {
+        position: fixed;
+        left: 60px;
+        bottom: 110px;
+        z-index: 50;
+        max-width: 540px;
+        color: #f4ead4;
+        pointer-events: none;
+      }
+      .chapter-tag {
+        font-size: 10px;
+        letter-spacing: 0.45em;
+        color: #c9a96e;
+        margin-bottom: 18px;
+      }
+      .chapter-tag::before {
+        content: "— ";
+      }
+      .scene-h1 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(40px, 6vw, 84px);
+        font-weight: 300;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        margin-bottom: 22px;
+      }
+      .scene-h1 em {
+        font-style: italic;
+        color: #c9a96e;
+      }
+      .scene-p {
+        font-size: 14px;
+        line-height: 1.8;
+        color: rgba(244, 234, 212, 0.75);
+        max-width: 440px;
+        letter-spacing: 0.04em;
+      }
+
+      /* ----------- Scroll Track ----------- */
+      .scroll-track {
+        position: relative;
+        z-index: 2;
+      }
+      .scroll-section {
+        height: 100vh;
+        width: 100%;
+        position: relative;
+      }
+
+      /* ----------- Hero ----------- */
+      .hero-section {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 10;
+        padding: 0 40px;
+        text-align: center;
+      }
+      .hero-eyebrow {
+        font-size: 11px;
+        letter-spacing: 0.5em;
+        color: #1f1e1e;
+        margin-bottom: 30px;
+        opacity: 0;
+      }
+      .hero-title {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(56px, 9vw, 140px);
+        font-weight: 300;
+        line-height: 0.95;
+        letter-spacing: -0.02em;
+        margin-bottom: 20px;
+        color: #f4ead4;
+        opacity: 0;
+      }
+      .hero-title em {
+        font-style: italic;
+        color: #000000;
+      }
+      .hero-sub {
+        font-size: 13px;
+        letter-spacing: 0.3em;
+        color: rgba(255, 183, 0, 0.9);
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 2;
+        opacity: 0;
+
+        /* Add these lines */
+        -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.5);
+        text-stroke: 0.5px rgba(255, 255, 255, 0.5);
+      }
+      .hero-divider {
+        width: 1px;
+        height: 60px;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          #c9a96e,
+          transparent
+        );
+        margin: 50px auto 0;
+        opacity: 0;
+      }
+
+      /* ----------- Outro ----------- */
+      .outro-section {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 10;
+        padding: 0 40px;
+        text-align: center;
+        background: rgba(10, 8, 5, 0.5);
+      }
+      .outro-h {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(40px, 6vw, 76px);
+        font-weight: 300;
+        color: #f4ead4;
+        line-height: 1.1;
+        margin-bottom: 32px;
+      }
+      .outro-h em {
+        font-style: italic;
+        color: #c9a96e;
+      }
+      .outro-cta {
+        display: inline-block;
+        padding: 18px 56px;
+        margin-top: 20px;
+        border: 1px solid rgba(201, 169, 110, 0.5);
+        color: #c9a96e;
+        text-decoration: none;
+        font-size: 11px;
+        letter-spacing: 0.4em;
+        background: transparent;
+        cursor: pointer;
+        transition: all 0.5s ease;
+        font-family: inherit;
+      }
+      .outro-cta:hover {
+        background: #c9a96e;
+        color: #0a0805;
+        border-color: #c9a96e;
+      }
+      .outro-meta {
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        color: rgba(244, 234, 212, 0.5);
+        margin-top: 60px;
+      }
+
+      @media (max-width: 768px) {
+        .top-nav {
+          padding: 20px 24px;
+        }
+        .side-rail {
+          right: 16px;
+        }
+        .rail-num {
+          display: none;
+        }
+        .stage-text {
+          left: 24px;
+          right: 24px;
+          bottom: 80px;
+        }
+        .scroll-hint {
+          bottom: 24px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="loader">
+      <div class="loader-logo">UNITED <span>infinity</span></div>
+      <div class="loader-bar">
+        <div class="loader-fill" id="loaderFill"></div>
+      </div>
+      <div class="loader-pct" id="loaderPct">0%</div>
+    </div>
+
+    <nav class="top-nav">
+      <a href="#" class="brand">UNITED <span>infinity</span></a>
+      <button class="menu-btn">MENU +</button>
+    </nav>
+
+    <div class="progress-line" id="progressLine"></div>
+
+    <div id="stage">
+      <div
+        class="scene-img active"
+        data-scene="0"
+        style="background-image: url(&quot;images/1.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="1"
+        style="background-image: url(&quot;images/2.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="2"
+        style="background-image: url(&quot;images/3.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="3"
+        style="background-image: url(&quot;images/4.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="4"
+        style="background-image: url(&quot;images/5.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="5"
+        style="background-image: url(&quot;images/6.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="6"
+        style="background-image: url(&quot;images/7.png&quot;)"
+      ></div>
+      <div
+        class="scene-img"
+        data-scene="7"
+        style="background-image: url(&quot;images/8.png&quot;)"
+      ></div>
+
+      <div class="color-wash" id="colorWash"></div>
+      <div class="vignette"></div>
+      <div class="grain"></div>
+    </div>
+
+    <div class="stage-text" id="stageText">
+      <div class="chapter-tag" id="chapterTag">CHAPTER ONE</div>
+      <h1 class="scene-h1" id="sceneH1">The estate <em>revealed</em></h1>
+      <p class="scene-p" id="sceneP">
+        A wide aerial composition over the terraced hillside — the villa nestled
+        within layered tropical foliage, soft distant hills folding into the
+        watercolor sky.
+      </p>
+    </div>
+
+    <div class="side-rail" id="sideRail"></div>
+
+    <div class="scroll-hint" id="scrollHint">SCROLL TO EXPLORE</div>
+
+    <div class="scroll-track">
+      <section class="hero-section">
+        <div class="hero-eyebrow" id="heroEyebrow">A PRIVATE COMMISSION</div>
+        <h1 class="hero-title" id="heroTitle">United <em>Infinity</em></h1>
+        <p class="hero-sub" id="heroSub">
+          A cinematic descent into one of the most remarkable hillside
+          residences in the world. Scroll to begin the journey.
+        </p>
+        <div class="hero-divider" id="heroDivider"></div>
+      </section>
+
+      <section class="scroll-section" data-scene="0"></section>
+      <section class="scroll-section" data-scene="1"></section>
+      <section class="scroll-section" data-scene="2"></section>
+      <section class="scroll-section" data-scene="3"></section>
+      <section class="scroll-section" data-scene="4"></section>
+      <section class="scroll-section" data-scene="5"></section>
+      <section class="scroll-section" data-scene="6"></section>
+      <section class="scroll-section" data-scene="7"></section>
+
+      <section class="outro-section">
+        <h2 class="outro-h">
+          An invitation to <em>experience</em><br />the infinite.
+        </h2>
+        <a href="#" class="outro-cta">REQUEST A PRIVATE VIEWING</a>
+        <p class="outro-meta">UNITED INFINITY · A LEGACY ESTATE</p>
+      </section>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+
+    <script>
+      const IMAGE_PATH = "images/";
+      const IMAGE_EXT = ".png";
+
+      const SCENES = [
+        {
+          tag: "CHAPTER ONE",
+          h: "The estate <em>revealed</em>",
+          p: "A wide aerial composition over the terraced hillside — the villa nestled within layered tropical foliage, soft distant hills folding into the watercolor sky.",
+          wash: "rgba(220,170,90,0.15)",
+        },
+        {
+          tag: "CHAPTER TWO",
+          h: "The <em>approach</em>",
+          p: "The stone driveway curves through curated terrain. The villa expands across the frame — lower camera, intimate proximity, refined detail.",
+          wash: "rgba(210,160,80,0.18)",
+        },
+        {
+          tag: "CHAPTER THREE",
+          h: "The <em>gate</em>",
+          p: "Hand-cut stone pillars frame the timber portal. Wrought brass detailing. A first glimpse of the villa visible beyond — discovery begins.",
+          wash: "rgba(200,150,80,0.2)",
+        },
+        {
+          tag: "CHAPTER FOUR",
+          h: "A quiet <em>entrance</em>",
+          p: "The gates open to a winding stone path. Hand-laid pavers guide the eye toward something not yet fully revealed — the heart of the home.",
+          wash: "rgba(190,160,90,0.18)",
+        },
+        {
+          tag: "CHAPTER FIVE",
+          h: "The <em>courtyard</em>",
+          p: "An open-air sanctuary opens around a mirror reflection pool. Symmetry. Water. Stillness. Where architecture meets sky.",
+          wash: "rgba(170,180,160,0.15)",
+        },
+        {
+          tag: "CHAPTER SIX",
+          h: "The <em>reception</em>",
+          p: "Soaring double-height ceilings. Linen sheers diffuse the afternoon light. A hand-carved pendant anchors the silence.",
+          wash: "rgba(230,200,150,0.2)",
+        },
+        {
+          tag: "CHAPTER SEVEN",
+          h: "The <em>living</em> room",
+          p: "Floor-to-ceiling glass dissolves the line between interior and garden. Bouclé, linen, and oiled timber breathe together as one room.",
+          wash: "rgba(200,180,140,0.18)",
+        },
+        {
+          tag: "CHAPTER EIGHT",
+          h: "The <em>terrace</em>",
+          p: "Infinity edge dissolves into the valley horizon. Where the journey arrives — and begins again. This is United Infinity.",
+          wash: "rgba(180,170,200,0.18)",
+        },
+      ];
+
+      const SCENE_COUNT = SCENES.length;
+
+      function preload() {
+        return new Promise((resolve) => {
+          let loaded = 0;
+          const fillEl = document.getElementById("loaderFill");
+          const pctEl = document.getElementById("loaderPct");
+
+          const safetyTimer = setTimeout(() => {
+            console.warn("[United Infinity] Preload timeout - proceeding.");
+            fillEl.style.width = "100%";
+            pctEl.textContent = "100%";
+            document.getElementById("loader").classList.add("hidden");
+            resolve();
+          }, 8000);
+
+          function tick() {
+            loaded++;
+            const pct = Math.round((loaded / SCENE_COUNT) * 100);
+            fillEl.style.width = pct + "%";
+            pctEl.textContent = pct + "%";
+            if (loaded >= SCENE_COUNT) {
+              clearTimeout(safetyTimer);
+              setTimeout(() => {
+                document.getElementById("loader").classList.add("hidden");
+                resolve();
+              }, 500);
+            }
+          }
+
+          for (let i = 1; i <= SCENE_COUNT; i++) {
+            const img = new Image();
+            img.onload = tick;
+            img.onerror = () => {
+              console.warn(
+                "[United Infinity] Failed to load " +
+                  IMAGE_PATH +
+                  i +
+                  IMAGE_EXT,
+              );
+              tick();
+            };
+            img.src = IMAGE_PATH + i + IMAGE_EXT;
+          }
+        });
+      }
+
+      function buildRail() {
+        const rail = document.getElementById("sideRail");
+        for (let i = 0; i < SCENE_COUNT; i++) {
+          const btn = document.createElement("button");
+          btn.className = "rail-item" + (i === 0 ? " active" : "");
+          btn.dataset.idx = i;
+          btn.innerHTML =
+            '<span class="rail-num">' +
+            String(i + 1).padStart(2, "0") +
+            '</span><span class="rail-line"></span>';
+          btn.addEventListener("click", () => goToScene(i));
+          rail.appendChild(btn);
+        }
+      }
+
+      let currentScene = 0;
+
+      function setScene(idx) {
+        if (idx === currentScene) return;
+        currentScene = idx;
+
+        document.querySelectorAll(".scene-img").forEach((el, i) => {
+          gsap.to(el, {
+            opacity: i === idx ? 1 : 0,
+            duration: 1.4,
+            ease: "power2.out",
+            overwrite: "auto",
+          });
+        });
+
+        const wash = document.getElementById("colorWash");
+        wash.style.background = SCENES[idx].wash;
+        gsap.fromTo(
+          wash,
+          { opacity: 0 },
+          { opacity: 1, duration: 1.4, ease: "power2.out" },
+        );
+
+        gsap
+          .timeline()
+          .to(["#chapterTag", "#sceneH1", "#sceneP"], {
+            opacity: 0,
+            y: -15,
+            duration: 0.4,
+            stagger: 0.05,
+            ease: "power2.in",
+            onComplete: () => {
+              document.getElementById("chapterTag").textContent =
+                SCENES[idx].tag;
+              document.getElementById("sceneH1").innerHTML = SCENES[idx].h;
+              document.getElementById("sceneP").innerHTML = SCENES[idx].p;
+            },
+          })
+          .fromTo(
+            ["#chapterTag", "#sceneH1", "#sceneP"],
+            { opacity: 0, y: 30 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 1,
+              stagger: 0.12,
+              ease: "power3.out",
+            },
+            "+=0.05",
+          );
+
+        document
+          .querySelectorAll(".rail-item")
+          .forEach((el, i) => el.classList.toggle("active", i === idx));
+        document.getElementById("progressLine").style.width =
+          ((idx + 1) / SCENE_COUNT) * 100 + "%";
+        if (idx > 0)
+          document.getElementById("scrollHint").classList.add("hidden");
+      }
+
+      function goToScene(idx) {
+        const section = document.querySelector(
+          '.scroll-section[data-scene="' + idx + '"]',
+        );
+        if (!section) return;
+        if (window.lenis) {
+          window.lenis.scrollTo(section, { duration: 1.8 });
+        } else {
+          section.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+
+      async function init() {
+        if (typeof gsap === "undefined") {
+          console.error("[United Infinity] GSAP failed to load.");
+          return;
+        }
+        gsap.registerPlugin(ScrollTrigger);
+
+        await preload();
+        buildRail();
+
+        let lenis = null;
+        if (typeof Lenis !== "undefined") {
+          lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            wheelMultiplier: 1,
+            touchMultiplier: 2,
+          });
+          window.lenis = lenis;
+          lenis.on("scroll", ScrollTrigger.update);
+          gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+          });
+          gsap.ticker.lagSmoothing(0);
+        } else {
+          console.warn(
+            "[United Infinity] Lenis not loaded — using native scroll.",
+          );
+        }
+
+        gsap
+          .timeline()
+          .fromTo(
+            "#heroEyebrow",
+            { opacity: 0, y: 30 },
+            { opacity: 1, y: 0, duration: 1.4, ease: "power3.out", delay: 0.3 },
+          )
+          .fromTo(
+            "#heroTitle",
+            { opacity: 0, y: 60 },
+            { opacity: 1, y: 0, duration: 1.8, ease: "power3.out" },
+            "-=1",
+          )
+          .fromTo(
+            "#heroSub",
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 1.4, ease: "power3.out" },
+            "-=1.2",
+          )
+          .fromTo(
+            "#heroDivider",
+            { opacity: 0, scaleY: 0 },
+            { opacity: 1, scaleY: 1, duration: 1.2, ease: "power3.out" },
+            "-=0.8",
+          );
+
+        document
+          .querySelectorAll(".scroll-section[data-scene]")
+          .forEach((section) => {
+            const idx = parseInt(section.dataset.scene);
+            ScrollTrigger.create({
+              trigger: section,
+              start: "top 60%",
+              end: "bottom 40%",
+              onEnter: () => setScene(idx),
+              onEnterBack: () => setScene(idx),
+            });
+          });
+
+        document.querySelectorAll(".scene-img").forEach((el, i) => {
+          const direction = i % 2 === 0 ? -1 : 1;
+          gsap.to(el, {
+            backgroundPosition:
+              50 + direction * 3 + "% " + (50 - direction * 2) + "%",
+            duration: 12,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+          });
+        });
+
+        ScrollTrigger.create({
+          trigger: ".outro-section",
+          start: "top 80%",
+          onEnter: () =>
+            gsap.to(["#stageText", "#sideRail"], { opacity: 0, duration: 0.8 }),
+          onLeaveBack: () =>
+            gsap.to(["#stageText", "#sideRail"], { opacity: 1, duration: 0.8 }),
+        });
+
+        ScrollTrigger.refresh();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    </script>
+  </body>
+</html>
